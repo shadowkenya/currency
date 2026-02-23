@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Global to KES Converter</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bg-img {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://picsum.photos/1080/1920?nature,business') no-repeat center center;
+            background-size: cover;
+            z-index: -1;
+            filter: brightness(0.6);
+        }
+
+        .glass-container {
+            width: 90%;
+            max-width: 420px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 35px 25px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            color: white;
+            font-weight: 900;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            color: #ddd;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: block;
+            padding-left: 5px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 16px;
+            border-radius: 15px;
+            border: none;
+            background: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a1a1a;
+            outline: none;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1em;
+        }
+
+        #convertBtn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 18px;
+            border: none;
+            background: linear-gradient(135deg, #006633, #009933);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            transition: 0.3s;
+        }
+
+        #convertBtn:disabled { opacity: 0.8; cursor: wait; }
+
+        .loader {
+            width: 20px; height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        #modalOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.92);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-body {
+            background: #fff;
+            width: 100%;
+            max-width: 380px;
+            padding: 40px 25px;
+            border-radius: 40px;
+            text-align: center;
+            animation: swingAnim 2s ease-in-out infinite;
+            border-bottom: 8px solid #006633;
+        }
+
+        @keyframes swingAnim {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        .amount-display {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #006633;
+            margin: 15px 0;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 360px) {
+            .amount-display { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-img"></div>
+
+    <div class="glass-container">
+        <h1><i class="fas fa-globe-africa" style="color: #ffd700;"></i> Global to KES</h1>
+        
+        <div class="input-group">
+            <label>SELECT SOURCE CURRENCY</label>
+            <select id="currency">
+                <optgroup label="Common">
+                    <option value="129.50">USD - US Dollar</option>
+                    <option value="141.10">EUR - Euro</option>
+                    <option value="168.20">GBP - British Pound</option>
+                    <option value="1.55">INR - Indian Rupee</option>
+                    <option value="35.40">AED - UAE Dirham</option>
+                </optgroup>
+                <optgroup label="Africa">
+                    <option value="6.90">ZAR - South African Rand</option>
+                    <option value="0.08">NGN - Nigerian Naira</option>
+                    <option value="1.00">UGX - Ugandan Shilling</option>
+                    <option value="0.05">TZS - Tanzanian Shilling</option>
+                    <option value="9.20">GHS - Ghanaian Cedi</option>
+                    <option value="0.45">ETB - Ethiopian Birr</option>
+                    <option value="0.04">RWF - Rwandan Franc</option>
+                </optgroup>
+                <optgroup label="Others">
+                    <option value="0.86">JPY - Japanese Yen</option>
+                    <option value="84.20">CAD - Canadian Dollar</option>
+                    <option value="82.50">AUD - Australian Dollar</option>
+                    <option value="17.80">CNY - Chinese Yuan</option>
+                    <option value="1.45">RUB - Russian Ruble</option>
+                    <option value="145.30">CHF - Swiss Franc</option>
+                    <option value="34.50">SAR - Saudi Riyal</option>
+                    <option value="0.39">PKR - Pakistani Rupee</option>
+                </optgroup>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>QUANTITY (AMOUNT)</label>
+            <input type="number" id="amount" placeholder="Enter amount..." min="1">
+        </div>
+
+        <button id="convertBtn" onclick="processConversion()">
+            <div class="loader" id="loader"></div>
+            <span id="btnText">CONVERT TO KES</span>
+        </button>
+    </div>
+
+    <div id="modalOverlay">
+        <div class="modal-body">
+            <div style="background: #f0f0f0; padding: 8px; border-radius: 10px; font-size: 0.8rem; margin-bottom: 10px;">KENYAN SHILLINGS</div>
+            <p style="font-weight: 700; color: #888;">CONVERSION RESULT</p>
+            <div class="amount-display" id="resValue">KES 0.00</div>
+            <div id="resDetails" style="color: #666; font-weight: 600; margin-bottom: 20px;"></div>
+            
+            <div style="font-size: 2.5rem;"><i class="fas fa-coins" style="color: #006633;"></i></div>
+            <p style="font-size: 0.75rem; color: #aaa; margin-top: 25px;">Auto-clearing in 20 seconds...</p>
+        </div>
+    </div>
+
+    <script>
+        function processConversion() {
+            const amount = document.getElementById('amount').value;
+            const rate = document.getElementById('currency').value;
+            const currencyLabel = document.getElementById('currency').options[document.getElementById('currency').selectedIndex].text;
+            const btn = document.getElementById('convertBtn');
+            const loader = document.getElementById('loader');
+            const btnText = document.getElementById('btnText');
+
+            if(!amount || amount <= 0) return alert("Please enter a valid amount!");
+
+            btn.disabled = true;
+            btnText.innerText = "VERIFYING RATE...";
+            loader.style.display = "block";
+
+            setTimeout(() => {
+                const total = (parseFloat(amount) * parseFloat(rate)).toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+                document.getElementById('resValue').innerText = `KES ${total}`;
+                document.getElementById('resDetails').innerText = `From ${amount} (${currencyLabel.split(' - ')[0]})`;
+                document.getElementById('modalOverlay').style.display = 'flex';
+
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#006633', '#bb0000', '#ffffff']
+                });
+
+                setTimeout(() => {
+                    closeModal();
+                }, 20000);
+
+            }, 1800);
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+            document.getElementById('amount').value = '';
+            document.getElementById('convertBtn').disabled = false;
+            document.getElementById('btnText').innerText = "CONVERT TO KES";
+            document.getElementById('loader').style.display = "none";
+        }
+    </script>
+</body>
+</html>
